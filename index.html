@@ -3,240 +3,533 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Automobilių palyginimas šeimai</title>
+  <title>Automobilių palyginimas</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      margin: 40px;
-      background: #f5f5f5;
+      margin: 12px;
+      background: #f4f4f4;
       color: #222;
     }
-    h1 {
-      color: #111;
+
+    .updated {
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #555;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-      background: white;
+
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      background: white;
     }
+
+    table {
+      border-collapse: collapse;
+      min-width: 1600px;
+      width: 100%;
+    }
+
     th, td {
       border: 1px solid #ddd;
-      padding: 12px;
-      vertical-align: top;
-      text-align: left;
+      padding: 14px 10px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
     }
+
     th {
       background: #222;
       color: white;
       position: sticky;
       top: 0;
+      z-index: 2;
     }
-    tr:nth-child(even) {
+
+    td:first-child,
+    th:first-child {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 1;
+      font-weight: bold;
+      text-align: left;
+      min-width: 180px;
+    }
+
+    th:first-child {
+      z-index: 3;
+      background: #222;
+      color: white;
+    }
+
+    .owned {
+      background: #dff5df !important;
+    }
+
+    .prev-owned {
+      background: #fff3b0 !important;
+    }
+
+    tr:nth-child(even) td {
       background: #fafafa;
     }
-    .section {
-      margin-top: 40px;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+    tr:nth-child(even) td.owned {
+      background: #dff5df !important;
     }
-    .top {
-      font-size: 18px;
-      line-height: 1.7;
+
+    tr:nth-child(even) td.prev-owned {
+      background: #fff3b0 !important;
+    }
+
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .photo-row td {
+      padding: 8px 6px;
     }
   </style>
 </head>
 <body>
 
-<h1>Automobilių palyginimas šeimai (2021+)</h1>
-<p>
-Šeima: 2 suaugę + 2 vaikai (8 ir 10 metų)<br>
-Biudžetas: ~23 000 €<br>
-Prioritetai: komfortas, erdvė, ekonomiškumas, patikimumas, aukštesnė sėdėsena.
-</p>
+<div style="margin-bottom:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <select id="sortSelect" onchange="sortCars()">
+    <option value="salonas">Rikiuoti pagal salono erdvę</option>
+    <option value="bagazine">Rikiuoti pagal bagažinę</option>
+    <option value="komfortas">Rikiuoti pagal komfortą</option>
+    <option value="patikimumas">Rikiuoti pagal patikimumą</option>
+    <option value="sanaudos">Rikiuoti pagal sąnaudas</option>
+    <option value="saugumas">Rikiuoti pagal saugumą</option>
+    <option value="garso">Rikiuoti pagal garso izoliaciją</option>
+    <option value="kaina">Rikiuoti pagal kainą naudoto (pigiausia pirma)</option>
+    <option value="kainaNaujo">Rikiuoti pagal kainą naujo (pigiausia pirma)</option>
+  </select>
+</div>
 
-<table>
+<div class="updated">
+  Paskutinis atnaujinimas: 2026-05-08<br>
+  🟩 Turimi automobiliai &nbsp;|&nbsp; 🟨 Turėtas automobilis &nbsp;|&nbsp; Lyginami modeliai: 2021+ benzininiai
+</div>
+
+<div class="table-wrapper">
+<table id="carTable">
   <thead>
     <tr>
-      <th>Modelis</th>
-      <th>Realios sąnaudos</th>
-      <th>Hibridas / dujos</th>
-      <th>Minkštumas / komfortas</th>
-      <th>Salono erdvė</th>
-      <th>Bagažinė</th>
-      <th>Patikimumas</th>
-      <th>Žinomos bėdos</th>
-      <th>Saugumas</th>
-      <th>Sėdėsena</th>
-      <th>Tinkamumas šeimai</th>
+      <th>Feature</th>
+      <th class="owned">Opel Astra H 2009 1.4</th>
+      <th class="owned">Renault Scenic 2002 1.9 dCi</th>
+      <th class="prev-owned">Opel Zafira 2002 2.0 Diesel</th>
+      <th>Toyota RAV4</th>
+      <th>Skoda Superb Combi</th>
+      <th>VW Tiguan</th>
+      <th>Hyundai Tucson</th>
+      <th>Kia Sportage</th>
+      <th>Skoda Octavia Combi</th>
+      <th>Toyota Corolla TS</th>
+      <th>Skoda Karoq</th>
+      <th>Nissan Qashqai</th>
+      <th>Dacia Duster</th>
+      <th>Dacia Sandero Stepway</th>
     </tr>
   </thead>
   <tbody>
+    <!-- ROW 0: Photos -->
+    <tr class="photo-row">
+      <td style="font-weight:bold; background:#f9f9f9;">Nuotrauka</td>
+      <td class="owned"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Opel_Astra_H_front_20080102.jpg/320px-Opel_Astra_H_front_20080102.jpg" alt="Opel Astra H" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td class="owned"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Renault_Sc%C3%A9nic_II_-_Salon_de_l%27Auto_de_Gen%C3%A8ve_2003_%281%29.jpg/320px-Renault_Sc%C3%A9nic_II_-_Salon_de_l%27Auto_de_Gen%C3%A8ve_2003_%281%29.jpg" alt="Renault Scenic" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td class="prev-owned"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Opel_Zafira_B_front_20080703.jpg/320px-Opel_Zafira_B_front_20080703.jpg" alt="Opel Zafira" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/2019_Toyota_RAV4_%28XA50%29_hybrid_GX_AWD_wagon_%282018-11-02%29_01.jpg/320px-2019_Toyota_RAV4_%28XA50%29_hybrid_GX_AWD_wagon_%282018-11-02%29_01.jpg" alt="Toyota RAV4" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/2024_Skoda_Superb_Combi_%284th_gen%2C_white%29%2C_front_8.13.24.jpg/320px-2024_Skoda_Superb_Combi_%284th_gen%2C_white%29%2C_front_8.13.24.jpg" alt="Skoda Superb Combi" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/2024_Volkswagen_Tiguan_%284th_gen%2C_Life%2C_silver%29%2C_front_8.13.24.jpg/320px-2024_Volkswagen_Tiguan_%284th_gen%2C_Life%2C_silver%29%2C_front_8.13.24.jpg" alt="VW Tiguan" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/2024_Hyundai_Tucson_%28NX4_FL%29_1.6T-GDi_MHEV_Elite_wagon_%282024-03-14%29_01.jpg/320px-2024_Hyundai_Tucson_%28NX4_FL%29_1.6T-GDi_MHEV_Elite_wagon_%282024-03-14%29_01.jpg" alt="Hyundai Tucson" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/2022_Kia_Sportage_%28NQ5%29_GT-Line_wagon_%282022-06-27%29_01.jpg/320px-2022_Kia_Sportage_%28NQ5%29_GT-Line_wagon_%282022-06-27%29_01.jpg" alt="Kia Sportage" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/2021_Skoda_Octavia_Combi_1.5_TSI_Style_%28facelift%2C_blue%29%2C_front_8.15.21.jpg/320px-2021_Skoda_Octavia_Combi_1.5_TSI_Style_%28facelift%2C_blue%29%2C_front_8.15.21.jpg" alt="Skoda Octavia Combi" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/2023_Toyota_Corolla_Touring_Sports_%28E210%2C_facelift%2C_Australia%29%2C_front_8.15.23.jpg/320px-2023_Toyota_Corolla_Touring_Sports_%28E210%2C_facelift%2C_Australia%29%2C_front_8.15.23.jpg" alt="Toyota Corolla TS" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/2022_Skoda_Karoq_%28facelift%2C_Style%2C_white%29%2C_front_8.15.22.jpg/320px-2022_Skoda_Karoq_%28facelift%2C_Style%2C_white%29%2C_front_8.15.22.jpg" alt="Skoda Karoq" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/2022_Nissan_Qashqai_%28J12%29_Tekna%2B_wagon_%282022-06-06%29_01.jpg/320px-2022_Nissan_Qashqai_%28J12%29_Tekna%2B_wagon_%282022-06-06%29_01.jpg" alt="Nissan Qashqai" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/2024_Dacia_Duster_%28III%29_1.2_TCe_130_4x2_Extreme_%28Europe%29%2C_front_8.13.24.jpg/320px-2024_Dacia_Duster_%28III%29_1.2_TCe_130_4x2_Extreme_%28Europe%29%2C_front_8.13.24.jpg" alt="Dacia Duster" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+      <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/2021_Dacia_Sandero_Stepway_%28facelift%2C_UK%29_1.0_TCe_90_Comfort_in_Urban_Grey%2C_front_8.15.21.jpg/320px-2021_Dacia_Sandero_Stepway_%28facelift%2C_UK%29_1.0_TCe_90_Comfort_in_Urban_Grey%2C_front_8.15.21.jpg" alt="Dacia Sandero Stepway" style="width:110px;height:70px;object-fit:cover;border-radius:6px;"></td>
+    </tr>
+
+    <!-- ROW 1: Sąnaudos -->
     <tr>
-      <td>Dacia Sandero Stepway</td>
+      <td>Realios sąnaudos</td>
+      <td class="owned">8–9 l</td>
+      <td class="owned">6–7 l</td>
+      <td class="prev-owned">7–8 l</td>
       <td>5.5–6.5 l</td>
-      <td>LPG kai kuriose versijose</td>
-      <td>Vidutinis</td>
-      <td>Pakanka</td>
-      <td>Mažoka</td>
-      <td>Neblogas</td>
-      <td>Triukšmas, pigesnė apdaila</td>
-      <td>Geras</td>
-      <td>Aukštesnė</td>
-      <td>Pakaks, bet ilgainiui gali būti ankšta</td>
-    </tr>
-    <tr>
-      <td>Dacia Duster</td>
-      <td>6.5–8 l</td>
-      <td>LPG versijos labai geros</td>
-      <td>Minkštas</td>
-      <td>Gera</td>
-      <td>Gera</td>
-      <td>Neblogas</td>
-      <td>Garso izoliacija, pigesnis salonas</td>
-      <td>Geras</td>
-      <td>Aukšta</td>
-      <td>Labai logiškas šeimos variantas</td>
-    </tr>
-    <tr>
-      <td>Toyota Corolla Touring Sports</td>
-      <td>4.5–5 l</td>
-      <td>Hibridas</td>
-      <td>Komfortiška</td>
-      <td>Gera</td>
-      <td>Labai gera</td>
-      <td>Puikus</td>
-      <td>Žema sėdėsena, mažiau emocijos</td>
-      <td>Puikus</td>
-      <td>Žemesnė</td>
-      <td>Racionaliausias variantas</td>
-    </tr>
-    <tr>
-      <td>Hyundai Tucson</td>
-      <td>6.5–8 l</td>
-      <td>Yra hibridų</td>
-      <td>Labai komfortiškas</td>
-      <td>Labai gera</td>
-      <td>Labai gera</td>
-      <td>Geras</td>
-      <td>Elektronikos smulkmenos</td>
-      <td>Puikus</td>
-      <td>Aukšta</td>
-      <td>Vienas geriausių pasirinkimų</td>
-    </tr>
-    <tr>
-      <td>Kia Sportage</td>
-      <td>6.5–8 l</td>
-      <td>Yra hibridų</td>
-      <td>Labai komfortiškas</td>
-      <td>Labai gera</td>
-      <td>Labai gera</td>
-      <td>Geras</td>
-      <td>DCT dėžės smulkmenos</td>
-      <td>Puikus</td>
-      <td>Aukšta</td>
-      <td>Labai stiprus kandidatas</td>
-    </tr>
-    <tr>
-      <td>Skoda Karoq</td>
-      <td>6.5–7.5 l</td>
-      <td>Ne</td>
-      <td>Subalansuotas</td>
-      <td>Gera</td>
-      <td>Gera</td>
-      <td>Vidutinis</td>
-      <td>DSG, elektronika</td>
-      <td>Puikus</td>
-      <td>Aukšta</td>
-      <td>Labai racionalus SUV</td>
-    </tr>
-    <tr>
-      <td>VW Tiguan</td>
-      <td>7–8 l</td>
-      <td>Yra hibridų</td>
-      <td>Komfortiškas</td>
-      <td>Labai gera</td>
-      <td>Labai gera</td>
-      <td>Vidutinis</td>
-      <td>DSG, elektronika</td>
-      <td>Puikus</td>
-      <td>Aukšta</td>
-      <td>Premium jausmas už protingą kainą</td>
-    </tr>
-    <tr>
-      <td>Skoda Superb Combi</td>
       <td>6–7.5 l</td>
-      <td>Ne</td>
-      <td>Labai komfortiška</td>
-      <td>Kosmosas</td>
-      <td>Kosmosas</td>
-      <td>Vidutinis</td>
-      <td>DSG, elektronika</td>
-      <td>Puikus</td>
-      <td>Žemesnė</td>
-      <td>Ideali šeimos mašina jei tinka universalas</td>
-    </tr>
-    <tr>
-      <td>Skoda Octavia Combi</td>
+      <td>7–8 l</td>
+      <td>6.5–8 l</td>
+      <td>6.5–8 l</td>
       <td>5.5–7 l</td>
-      <td>Yra mild hybrid</td>
-      <td>Komfortiška</td>
-      <td>Labai gera</td>
-      <td>Labai gera</td>
-      <td>Vidutinis</td>
-      <td>Elektronika, DSG</td>
-      <td>Puikus</td>
-      <td>Žemesnė</td>
-      <td>Labai protingas variantas</td>
-    </tr>
-    <tr>
-      <td>Nissan Qashqai</td>
+      <td>4.5–5 l</td>
       <td>6.5–7.5 l</td>
-      <td>Yra mild hybrid</td>
-      <td>Labai komfortiškas</td>
-      <td>Gera</td>
-      <td>Gera</td>
-      <td>Vidutinis</td>
-      <td>CVT, elektronika</td>
-      <td>Puikus</td>
-      <td>Aukšta</td>
-      <td>Geras šeimos SUV</td>
+      <td>6.5–7.5 l</td>
+      <td>6.5–8 l</td>
+      <td>5.5–6.5 l</td>
     </tr>
+
+    <!-- ROW 2 -->
+    <tr>
+      <td>Hybrid</td>
+      <td class="owned">❌</td>
+      <td class="owned">❌</td>
+      <td class="prev-owned">❌</td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+    </tr>
+
+    <!-- ROW 3 -->
+    <tr>
+      <td>Mild Hybrid</td>
+      <td class="owned">❌</td>
+      <td class="owned">❌</td>
+      <td class="prev-owned">❌</td>
+      <td>❌</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>❌</td>
+    </tr>
+
+    <!-- ROW 4 -->
+    <tr>
+      <td>Dujos (LPG)</td>
+      <td class="owned">❌</td>
+      <td class="owned">❌</td>
+      <td class="prev-owned">❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>✅</td>
+      <td>✅</td>
+    </tr>
+
+    <!-- ROW 5: Sėdėsena -->
+    <tr>
+      <td>Sėdėsena</td>
+      <td class="owned">Žema</td>
+      <td class="owned">Vidutinė</td>
+      <td class="prev-owned">Vidutinė</td>
+      <td>Aukšta</td>
+      <td>Žema</td>
+      <td>Aukšta</td>
+      <td>Aukšta</td>
+      <td>Aukšta</td>
+      <td>Žema</td>
+      <td>Žema</td>
+      <td>Aukšta</td>
+      <td>Aukšta</td>
+      <td>Aukšta</td>
+      <td>Vidutinė</td>
+    </tr>
+
+    <!-- ROW 6: Salono erdvė -->
+    <tr>
+      <td>Salono erdvė</td>
+      <td class="owned">6</td>
+      <td class="owned">8</td>
+      <td class="prev-owned">9</td>
+      <td>9</td>
+      <td>10</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>6</td>
+    </tr>
+
+    <!-- ROW 7: Bagažinė -->
+    <tr>
+      <td>Bagažinė (l)</td>
+      <td class="owned">370</td>
+      <td class="owned">410</td>
+      <td class="prev-owned">500</td>
+      <td>580</td>
+      <td>660</td>
+      <td>615</td>
+      <td>620</td>
+      <td>591</td>
+      <td>640</td>
+      <td>596</td>
+      <td>521</td>
+      <td>504</td>
+      <td>445</td>
+      <td>328</td>
+    </tr>
+
+    <!-- ROW 8: Valdymas -->
+    <tr>
+      <td>Valdymas / vairavimas</td>
+      <td class="owned">6</td>
+      <td class="owned">6</td>
+      <td class="prev-owned">6</td>
+      <td>7</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>9</td>
+      <td>7</td>
+      <td>7</td>
+      <td>7</td>
+      <td>7</td>
+    </tr>
+
+    <!-- ROW 9: Garso izoliacija (po vairavimo) -->
+    <tr>
+      <td>Garso izoliacija</td>
+      <td class="owned">4</td>
+      <td class="owned">5</td>
+      <td class="prev-owned">5</td>
+      <td>7</td>
+      <td>9</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>8</td>
+      <td>7</td>
+      <td>7</td>
+      <td>7</td>
+      <td>6</td>
+      <td>6</td>
+    </tr>
+
+    <!-- ROW 10: Saugumas -->
+    <tr>
+      <td>Saugumas</td>
+      <td class="owned">5</td>
+      <td class="owned">6</td>
+      <td class="prev-owned">7</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>9</td>
+      <td>7</td>
+      <td>7</td>
+    </tr>
+
+    <!-- ROW 11: Patikimumas (po saugumo) -->
+    <tr>
+      <td>Patikimumas</td>
+      <td class="owned">6</td>
+      <td class="owned">5</td>
+      <td class="prev-owned">6</td>
+      <td>10</td>
+      <td>7</td>
+      <td>7</td>
+      <td>8</td>
+      <td>8</td>
+      <td>7</td>
+      <td>10</td>
+      <td>7</td>
+      <td>6</td>
+      <td>7</td>
+      <td>7</td>
+    </tr>
+
+    <!-- ROW 12: Komfortas (po patikimumo) -->
+    <tr>
+      <td>Komfortas</td>
+      <td class="owned">5</td>
+      <td class="owned">7</td>
+      <td class="prev-owned">8</td>
+      <td>7</td>
+      <td>9</td>
+      <td>8</td>
+      <td>9</td>
+      <td>9</td>
+      <td>8</td>
+      <td>8</td>
+      <td>7</td>
+      <td>8</td>
+      <td>7</td>
+      <td>6</td>
+    </tr>
+
+    <!-- ROW 13: Kaina naudoto -->
+    <tr>
+      <td>Kaina naudoto, €<br><small style="font-weight:normal;color:#888;">(LT, 2021+, iki 100k km)</small></td>
+      <td class="owned">–</td>
+      <td class="owned">–</td>
+      <td class="prev-owned">–</td>
+      <td>28 000–36 000</td>
+      <td>22 000–30 000</td>
+      <td>26 000–35 000</td>
+      <td>20 000–27 000</td>
+      <td>20 000–27 000</td>
+      <td>17 000–24 000</td>
+      <td>20 000–27 000</td>
+      <td>18 000–25 000</td>
+      <td>18 000–24 000</td>
+      <td>14 000–19 000</td>
+      <td>11 000–16 000</td>
+    </tr>
+
+    <!-- ROW 14: Kaina naujo -->
+    <tr>
+      <td>Kaina naujo, €<br><small style="font-weight:normal;color:#888;">(LT, 2025–2026, bazinė)</small></td>
+      <td class="owned">–</td>
+      <td class="owned">–</td>
+      <td class="prev-owned">–</td>
+      <td>37 600</td>
+      <td>33 030</td>
+      <td>36 900</td>
+      <td>29 499</td>
+      <td>28 990</td>
+      <td>26 490</td>
+      <td>27 490</td>
+      <td>25 990</td>
+      <td>24 990</td>
+      <td>17 690</td>
+      <td>15 690</td>
+    </tr>
+
   </tbody>
 </table>
-
-<div class="section">
-  <h2>Mano TOP pasirinkimai jūsų šeimai</h2>
-
-  <div class="top">
-    <p><strong>1. Kia Sportage</strong><br>
-    Geriausias bendras pasirinkimas: komfortas, vieta, aukšta sėdėsena, modernus salonas.</p>
-
-    <p><strong>2. Hyundai Tucson</strong><br>
-    Labai panašus į Sportage, erdvus ir komfortiškas.</p>
-
-    <p><strong>3. Toyota Corolla Touring Sports</strong><br>
-    Protingiausias ir ekonomiškiausias pasirinkimas, jei tinka universalas.</p>
-
-    <p><strong>4. Toyota RAV4</strong><br>
-    Patikimumo karalius, bet kiek kietesnis ir triukšmingesnis.</p>
-
-    <p><strong>5. Skoda Karoq</strong><br>
-    Labai racionalus SUV su geru balansu.</p>
-  </div>
 </div>
 
-<div class="section">
-  <h2>Trumpa išvada</h2>
-  <p>
-    Jei laimi emocija ir komfortas – Kia Sportage arba Hyundai Tucson.<br>
-    Jei laimi racionalumas ir ekonomija – Toyota Corolla Touring Sports.<br>
-    Jei svarbiausia ramybė ilgam – Toyota RAV4.<br>
-  </p>
-</div>
+<script>
+const table = document.getElementById('carTable');
+
+// Row indices (0-based in tbody) for sorting
+const rowMap = {
+  sanaudos:    1,
+  salonas:     6,
+  bagazine:    7,
+  garso:       9,
+  saugumas:    10,
+  patikimumas: 11,
+  komfortas:   12,
+  kaina:       13,
+  kainaNaujo:  14,
+};
+
+function parseValue(text, mode) {
+  if (mode === 'bagazine') return parseInt(text) || 0;
+  if (mode === 'sanaudos') {
+    const nums = text.match(/[\d.]+/g);
+    if (!nums) return 0;
+    const avg = nums.reduce((a,b) => a + parseFloat(b), 0) / nums.length;
+    return -avg;
+  }
+  if (mode === 'kaina' || mode === 'kainaNaujo') {
+    const nums = text.replace(/\s/g,'').match(/[\d]+/g);
+    if (!nums) return 0;
+    const avg = nums.reduce((a,b) => a + parseInt(b), 0) / nums.length;
+    return -avg;
+  }
+  return parseFloat(text) || 0;
+}
+
+function sortCars() {
+  const mode = document.getElementById('sortSelect').value;
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.rows);
+  const targetRow = rows[rowMap[mode]];
+
+  // Columns 0-3 are fixed (label + 3 owned/prev cars)
+  const fixed = [0, 1, 2, 3];
+  const sortable = [];
+  for (let i = 4; i < targetRow.cells.length; i++) {
+    sortable.push(i);
+  }
+
+  sortable.sort((a, b) => {
+    const va = parseValue(targetRow.cells[a].innerText, mode);
+    const vb = parseValue(targetRow.cells[b].innerText, mode);
+    return vb - va;
+  });
+
+  const order = [...fixed, ...sortable];
+
+  Array.from(table.rows).forEach(row => {
+    const cells = Array.from(row.cells);
+    order.forEach(index => row.appendChild(cells[index]));
+  });
+
+  highlightLeaders();
+}
+
+function highlightLeaders() {
+  const tbody = table.querySelector('tbody');
+  Array.from(tbody.rows).forEach((row, rowIndex) => {
+    // Reset bold
+    Array.from(row.cells).forEach((cell, i) => {
+      if (i > 0) cell.style.fontWeight = 'normal';
+    });
+
+    let best = -Infinity;
+    let values = [];
+
+    for (let i = 4; i < row.cells.length; i++) {
+      let val;
+      if (rowIndex === rowMap['sanaudos']) {
+        const nums = row.cells[i].innerText.match(/[\d.]+/g);
+        if (nums) {
+          val = -(nums.reduce((a,b)=>a+parseFloat(b),0)/nums.length);
+        }
+      } else if (rowIndex === rowMap['bagazine']) {
+        val = parseInt(row.cells[i].innerText) || NaN;
+      } else {
+        val = parseFloat(row.cells[i].innerText);
+      }
+
+      if (!isNaN(val) && val !== undefined) {
+        values.push({ i, val });
+        if (val > best) best = val;
+      }
+    }
+
+    values.forEach(v => {
+      if (v.val === best) row.cells[v.i].style.fontWeight = 'bold';
+    });
+  });
+}
+
+window.onload = function () {
+  sortCars();
+};
+</script>
 
 </body>
 </html>
